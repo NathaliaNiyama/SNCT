@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room - Crise Climática 2050</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4ecdc4;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .timer-container {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid #4ecdc4;
+        }
+        
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffdd59;
+            margin-bottom: 5px;
+        }
+        
+        .timer-label {
+            font-size: 0.9rem;
+            color: #fff;
+        }
+        
+        .penalty-warning {
+            color: #ff5252;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .phase {
+            display: none;
+            animation: fadeIn 1s;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .phase-title {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+            border-bottom: 2px solid #4ecdc4;
+            padding-bottom: 10px;
+        }
+        
+        .story-content {
+            background-color: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-style: italic;
+            border-left: 4px solid #4ecdc4;
+        }
+        
+        .phase-content {
+            background-color: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .clue-instruction {
+            background-color: rgba(78, 205, 196, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #4ecdc4;
+        }
+        
+        .answer-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid #4ecdc4;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ffdd59;
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        button {
+            padding: 12px 20px;
+            background-color: #4ecdc4;
+            color: #0a0a1a;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background-color: #ffdd59;
+            transform: translateY(-2px);
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            height: 20px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #4ecdc4, #ffdd59);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        .success-message {
+            color: #4ecdc4;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+            padding: 10px;
+            background-color: rgba(78, 205, 196, 0.1);
+            border-radius: 8px;
+        }
+        
+        .error-message {
+            color: #ff5252;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+            padding: 10px;
+            background-color: rgba(255, 82, 82, 0.1);
+            border-radius: 8px;
+        }
+        
+        .final-message {
+            text-align: center;
+            padding: 30px;
+            background-color: rgba(78, 205, 196, 0.1);
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid #4ecdc4;
+        }
+        
+        .game-over {
+            text-align: center;
+            padding: 30px;
+            background-color: rgba(255, 82, 82, 0.1);
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid #ff5252;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(78, 205, 196, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(78, 205, 196, 0.8); }
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        .time-penalty {
+            animation: timePenalty 1s;
+        }
+        
+        @keyframes timePenalty {
+            0% { background-color: rgba(255, 255, 255, 0.05); }
+            50% { background-color: rgba(255, 82, 82, 0.2); }
+            100% { background-color: rgba(255, 255, 255, 0.05); }
+        }
+        
+        .glow {
+            animation: glow 2s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .phase-title {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .water-effect {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to top, rgba(32, 166, 255, 0.3), transparent);
+            pointer-events: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="water-effect"></div>
+    
+    <h1>Escape Room - Crise Climática 2050</h1>
+    
+    <div class="timer-container">
+        <div class="timer" id="timer">15:00</div>
+        <div class="timer-label">TEMPO RESTANTE ATÉ A ÁGUA INVADIR A CASA</div>
+        <div class="penalty-warning" id="penalty-warning">-30s por resposta errada!</div>
+    </div>
+    
+    <div class="container">
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="phase active" id="intro">
+            <h2 class="phase-title">O Ano é 2050</h2>
+            <div class="story-content">
+                <p>O ano é 2050. A temperatura da terra já não é mais a mesma de anos atrás. As geleiras que antes se encontravam rígidas nos polos do planeta atualmente não passam de mais uma substância diluída nos oceanos de todo mundo.</p>
+                <p>Aos poucos as cidades litorâneas foram sumindo, e os povos que antes celebravam a cultura do mar com fidelidade e ardor, agora se viam aterrorizados com os estragos causados pela água.</p>
+                <p>Vocês estão na casa de seu tio, pois era aniversário de sua filha mais nova e a família decidiu fazer uma festa. Durante a madrugada, quando seus tios tiveram que levar a pequena Aurora para o hospital devido à uma febre que não passava, uma grande tempestade se iniciou.</p>
+                <p>Logo já podia se ouvir os estalos das ondas nas paredes da casa, e a água ameaçando a entrar pela porta.</p>
+                <p>Como vocês vão se proteger?</p>
+            </div>
+            <div class="phase-content">
+                <p>🔍 Para sobreviver, você precisará encontrar soluções para os desafios climáticos.</p>
+                <p>⏰ Vocês têm 15 minutos para resolver todos os enigmas antes que a água invada a casa.</p>
+                <p>💥 Cuidado: cada resposta errada faz o nível da água subir mais rápido (-30 segundos)!</p>
+            </div>
+            <button onclick="startGame()" class="glow">Iniciar Missão de Sobrevivência</button>
+        </div>
+        
+        <div class="phase" id="phase1">
+            <h2 class="phase-title">Fase 1: Elevação do Nível do Mar</h2>
+            <div class="story-content">
+                <p>A água já está batendo na porta. Você precisa encontrar uma maneira de impedir que a água entre na casa.</p>
+                <p>Lembre-se: o aumento do nível do mar é causado pelo derretimento das calotas polares devido ao aquecimento global.</p>
+            </div>
+            <div class="phase-content">
+                <p>Um gás invisível, liberado pela queima de combustíveis fósseis, é um dos principais vilões do aquecimento global.</p>
+                <p>Complete: Dióxido de ______</p>
+            </div>
+            <div class="clue-instruction">
+                <p>🔍 Procure na sala por um objeto relacionado à natureza para encontrar uma pista!</p>
+            </div>
+            <div class="answer-form">
+                <input type="text" id="answer1" placeholder="Insira a resposta encontrada">
+                <button onclick="checkAnswer(1, 'CARBONO')">Verificar Resposta</button>
+            </div>
+            <div class="success-message" id="success1">✅ Correto! O dióxido de carbono (CO2) é um gás de efeito estufa que contribui para o aquecimento global e elevação do nível do mar.</div>
+            <div class="error-message" id="error1">❌ Resposta incorreta! A água continua subindo. Tente novamente!</div>
+        </div>
+        
+        <div class="phase" id="phase2">
+            <h2 class="phase-title">Fase 2: Temperatura em Ascensão</h2>
+            <div class="story-content">
+                <p>O calor está insuportável dentro de casa. O sistema de ar condicionado parou de funcionar devido à enchente.</p>
+                <p>Você precisa encontrar uma maneira de reduzir a temperatura.</p>
+            </div>
+            <div class="phase-content">
+                <p>O aumento da temperatura global causa o derretimento das calotas polares.</p>
+                <p>Qual fenômeno retém calor na atmosfera terrestre?</p>
+                <p>Resposta deve ser uma palavra composta (ex: EFETOESTUFA)</p>
+            </div>
+            <div class="clue-instruction">
+                <p>🔍 Procure na sala por um objeto de conhecimento para encontrar uma dica!</p>
+            </div>
+            <div class="answer-form">
+                <input type="text" id="answer2" placeholder="Insira a resposta encontrada">
+                <button onclick="checkAnswer(2, 'EFEITOESTUFA')">Verificar Resposta</button>
+            </div>
+            <div class="success-message" id="success2">✅ Certo! O efeito estufa intensificado é uma grande ameaça. Encontrar maneiras de reduzir esse efeito é crucial para nossa sobrevivência.</div>
+            <div class="error-message" id="error2">❌ Resposta incorreta! A temperatura continua subindo. Tente novamente!</div>
+        </div>
+        
+        <div class="phase" id="phase3">
+            <h2 class="phase-title">Fase 3: Falta de Energia</h2>
+            <div class="story-content">
+                <p>A energia acabou. A tempestade danificou os postes de eletricidade.</p>
+                <p>Você precisa encontrar uma fonte alternativa de energia para ligar a bomba d'água e salvar a casa da inundação.</p>
+            </div>
+            <div class="phase-content">
+                <p>Para reduzir a dependência de combustíveis fósseis, precisamos investir em fontes de energia limpa.</p>
+                <p>Qual é a fonte de energia renovável que vem do sol?</p>
+            </div>
+            <div class="clue-instruction">
+                <p>🔍 Procure na sala por um objeto que permite ver o exterior para encontrar uma pista!</p>
+            </div>
+            <div class="answer-form">
+                <input type="text" id="answer3" placeholder="Insira a resposta encontrada">
+                <button onclick="checkAnswer(3, 'SOLAR')">Verificar Resposta</button>
+            </div>
+            <div class="success-message" id="success3">✅ Excelente! A energia solar é uma alternativa sustentável. Se tivéssemos investido mais nela antes, não estaríamos nessa situação!</div>
+            <div class="error-message" id="error3">❌ Resposta incorreta! A energia não voltou. Tente novamente!</div>
+        </div>
+        
+        <div class="phase" id="phase4">
+            <h2 class="phase-title">Fase 4: Barreira de Proteção</h2>
+            <div class="story-content">
+                <p>A água já está entrando pela fresta da porta. Você precisa criar uma barreira improvisada para impedir que mais água entre.</p>
+                <p>Encontre materiais que possam ser usados para criar essa barreira.</p>
+            </div>
+            <div class="phase-content">
+                <p>O descarte inadequado de plástico é um dos maiores problemas ambientais, mas nesse momento crítico, ele pode ser útil.</p>
+                <p>Qual material, derivado do petróleo, é amplamente utilizado em embalagens e pode ser usado para criar uma barreira contra a água?</p>
+            </div>
+            <div class="clue-instruction">
+                <p>🔍 Procure na sala por um objeto que pode ser reciclado para encontrar uma dica!</p>
+            </div>
+            <div class="answer-form">
+                <input type="text" id="answer4" placeholder="Insira a resposta">
+                <button onclick="checkAnswer(4, 'PLÁSTICO')">Verificar Resposta</button>
+            </div>
+            <div class="success-message" id="success4">✅ Isso mesmo! O plástico pode ser usado para criar uma barreira impermeável. É ironico que um dos maiores poluentes dos oceanos agora possa nos salvar deles.</div>
+            <div class="error-message" id="error4">❌ Resposta incorreta! A água continua entrando. Tente novamente!</div>
+        </div>
+        
+        <div class="phase" id="finalPhase">
+            <h2 class="phase-title">Sobrevivência Bem-Sucedida!</h2>
+            <div class="final-message">
+                <p>Parabéns! Vocês conseguiram proteger a casa da inundação!</p>
+                <p>Enquanto a água recua lentamente, vocês percebem que esta foi apenas uma batalha em uma guerra muito maior.</p>
+                <p>As soluções que vocês encontraram para se salvar são as mesmas que precisamos implementar em escala global para salvar o planeta.</p>
+                <p>Reduzir emissões, conter o efeito estufa, investir em energias renováveis e repensar nosso uso de materiais são essenciais para nosso futuro.</p>
+                <p>Que esta experiência sirva de lição para todos nós!</p>
+                <p id="completion-time">Tempo restante: <span id="time-remaining"></span></p>
+            </div>
+            <button onclick="restartGame()">Jogar Novamente</button>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2 class="phase-title">A Casa Foi Inundada!</h2>
+            <div class="story-content">
+                <p>Infelizmente o tempo acabou e a água invadiu a casa completamente.</p>
+                <p>Esta não é apenas uma derrota para vocês, mas um alerta para o que pode acontecer em escala global se não agirmos contra as mudanças climáticas.</p>
+                <p>Não desistam - precisamos encontrar soluções para garantir que cenas como esta não se tornem comuns no nosso futuro.</p>
+            </div>
+            <button onclick="restartGame()">Tentar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPhase = 0;
+        const totalPhases = 4;
+        let timeLeft = 15 * 60; // 15 minutos em segundos
+        let timerInterval;
+        let gameActive = false;
+        
+        // Inicializar a barra de progresso
+        updateProgressBar();
+        
+        function startGame() {
+            showPhase(1);
+            // Iniciar o cronômetro
+            startTimer();
+            gameActive = true;
+            
+            // Aumentar gradualmente o efeito de água
+            const waterEffect = document.querySelector('.water-effect');
+            let height = 30;
+            const waterInterval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(waterInterval);
+                    return;
+                }
+                
+                height += 0.01;
+                waterEffect.style.height = height + '%';
+                
+                if (height >= 80) {
+                    clearInterval(waterInterval);
+                }
+            }, 1000);
+        }
+        
+        function startTimer() {
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGame(false);
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+            // Mudar a cor do timer quando o tempo estiver acabando
+            if (timeLeft < 60) {
+                document.getElementById('timer').style.color = '#ff5252';
+            }
+        }
+        
+        function applyTimePenalty() {
+            timeLeft = Math.max(0, timeLeft - 30); // Subtrai 30 segundos
+            document.getElementById('penalty-warning').style.display = 'block';
+            document.querySelector('.container').classList.add('time-penalty');
+            
+            // Aumentar o nível da água mais rapidamente
+            const waterEffect = document.querySelector('.water-effect');
+            const currentHeight = parseFloat(waterEffect.style.height || '30');
+            waterEffect.style.height = (currentHeight + 2) + '%';
+            
+            setTimeout(() => {
+                document.getElementById('penalty-warning').style.display = 'none';
+                document.querySelector('.container').classList.remove('time-penalty');
+            }, 3000);
+            
+            updateTimerDisplay();
+        }
+        
+        function showPhase(phaseNumber) {
+            // Esconder todas as fases
+            document.querySelectorAll('.phase').forEach(phase => {
+                phase.classList.remove('active');
+            });
+            
+            // Mostrar a fase atual
+            if (phaseNumber === 0) {
+                document.getElementById('intro').classList.add('active');
+            } else if (phaseNumber > totalPhases) {
+                document.getElementById('finalPhase').classList.add('active');
+                document.getElementById('time-remaining').textContent = document.getElementById('timer').textContent;
+                clearInterval(timerInterval);
+                gameActive = false;
+            } else {
+                document.getElementById('phase' + phaseNumber).classList.add('active');
+            }
+            
+            currentPhase = phaseNumber;
+            updateProgressBar();
+        }
+        
+        function checkAnswer(phaseNumber, correctAnswer) {
+            const answerInput = document.getElementById('answer' + phaseNumber);
+            const successMessage = document.getElementById('success' + phaseNumber);
+            const errorMessage = document.getElementById('error' + phaseNumber);
+            
+            const userAnswer = answerInput.value.trim().toUpperCase();
+            
+            // Verificar se a resposta está correta
+            if (userAnswer === correctAnswer) {
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+                
+                // Reduzir levemente o nível da água
+                const waterEffect = document.querySelector('.water-effect');
+                const currentHeight = parseFloat(waterEffect.style.height || '30');
+                waterEffect.style.height = Math.max(30, currentHeight - 5) + '%';
+                
+                // Avançar para a próxima fase após um breve delay
+                setTimeout(() => {
+                    if (phaseNumber < totalPhases) {
+                        showPhase(phaseNumber + 1);
+                    } else {
+                        showPhase(phaseNumber + 1); // Final
+                    }
+                }, 3000);
+            } else {
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+                answerInput.classList.add('shake');
+                setTimeout(() => answerInput.classList.remove('shake'), 500);
+                
+                // Aplicar penalidade de tempo
+                if (gameActive) {
+                    applyTimePenalty();
+                }
+            }
+        }
+        
+        function updateProgressBar() {
+            const progress = (currentPhase / totalPhases) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+        
+        function endGame(success) {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            // Ajustar o nível da água com base no resultado
+            const waterEffect = document.querySelector('.water-effect');
+            
+            if (success) {
+                waterEffect.style.height = '25%';
+                showPhase(totalPhases + 1);
+            } else {
+                waterEffect.style.height = '80%';
+                document.getElementById('gameOver').style.display = 'block';
+            }
+        }
+        
+        function restartGame() {
+            // Reiniciar variáveis
+            currentPhase = 0;
+            timeLeft = 15 * 60;
+            
+            // Limpar todas as respostas
+            for (let i = 1; i <= totalPhases; i++) {
+                document.getElementById('answer' + i).value = '';
+                document.getElementById('success' + i).style.display = 'none';
+                document.getElementById('error' + i).style.display = 'none';
+            }
+            
+            // Reiniciar o timer display
+            document.getElementById('timer').style.color = '#ffdd59';
+            updateTimerDisplay();
+            
+            // Redefinir o nível da água
+            document.querySelector('.water-effect').style.height = '30%';
+            
+            // Esconder game over
+            document.getElementById('gameOver').style.display = 'none';
+            
+            // Reiniciar para a introdução
+            showPhase(0);
+            
+            gameActive = false;
+        }
+    </script>
+</body>
+</html>
